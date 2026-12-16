@@ -14,10 +14,11 @@
 ## 快速开始
 
 ```bash
-git clone https://github.com/<你的用户名>/esp32s3-voice-terminal.git
+git clone https://github.com/ahmedjan/esp32s3-voice-terminal.git
 cd esp32s3-voice-terminal
 cp src/config_example.h src/config_local.h    # Windows 下手动复制并改名为 config_local.h
 # 编辑 src/config_local.h，填入你自己的 WiFi 密码、百度语音与阿里云密钥
+# （或先去 https://github.com/ahmedjan/esp32s3-voice-terminal 网页右上角 Code 按钮复制地址）
 pio run -t upload
 ```
 
