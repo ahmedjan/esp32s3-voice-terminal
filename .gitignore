@@ -2,14 +2,10 @@
 .pio
 .pioenvs
 .piolibdeps
-
-# VS Code 本地配置
-.vscode/
+ 
 
 # ★ 本地私有配置：含 WiFi 密码 / 百度与阿里云密钥，绝不能入库
 #   公开仓库只提供 src/config_example.h 模板
 src/config.h
 src/config_local.h
-
-# WorkBuddy 本地开发记录（含本机路径等私有信息）
-.workbuddy/
+ 
