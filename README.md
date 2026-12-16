@@ -141,7 +141,7 @@ pio run -t upload
 ## 三、项目结构
 
 ```
-D:/laba/
+<项目根目录>/
 ├── platformio.ini          # PlatformIO 工程配置（板型、框架、依赖库）
 ├── .gitignore              # Git 忽略规则（.pio / .vscode / src/config_local.h 等）
 ├── LICENSE                 # MIT 开源协议
@@ -151,13 +151,10 @@ D:/laba/
 ├── gen_cn_font.py          # 中文字库生成脚本（宋体 12×12 点阵 → src/cn_font.h）
 ├── src/
 │   ├── main.cpp            # ★ 主程序（唯一参与编译）
-│   ├── config_local.h            # ★ 本地私有配置（密钥，已被 .gitignore 忽略，不上传）
+│   ├── config_local.h      # ★ 本地私有配置（密钥，已被 .gitignore 忽略，不上传）
 │   ├── config_example.h    # ★ 公开配置模板（占位符，clone 后复制成 config_local.h）
 │   └── cn_font.h           # 自动生成的中文 12×12 点阵字库（勿手改）
-├── .pio/                   # PlatformIO 构建产物（编译缓存、固件）
-├── .vscode/                # VS Code 配置
-└── .workbuddy/             # 本地开发记录（已忽略，不上传）
-    └── memory/
+└── .pio/                   # PlatformIO 构建产物（编译缓存、固件，已忽略）
 ```
 
 **关键文件说明：**
