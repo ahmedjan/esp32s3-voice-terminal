@@ -311,11 +311,11 @@ pio run -t upload
 
 ### ✅ 已完成并验证
 
-- [x] PlatformIO 工程搭建，编译通过（RAM ≈14%，Flash ≈27%）
+- [x] PlatformIO 工程搭建，编译通过（RAM ≈17.4%，Flash ≈31.0%）
 - [x] 屏幕驱动移植：I2C 扫描、0x3C/0x3D 自动探测、全流程状态显示，实测屏幕点亮
 - [x] 麦克风 PDM 时钟引脚修正，采样从恒定直流变为正常波形
 - [x] 喇叭上电啸叫修复（静音停放 + 按需启动功放）
-- [x] 去按键化：VAD 自动监听，说句话自动触发，实测"测试123"识别成功
+- [x] 免按键交互：说"哈喽"唤醒后 VAD 自动录音，实测"测试123"识别成功
 - [x] 长句识别：录音上限放宽到 33 秒 + 起音校验，实测 4.7 秒长句完整识别
 - [x] 百度 Token 获取（chunked 解码修复），`[Token] Success`
 - [x] ASR 语音识别（普通话 1537 + 英语 1737 重试）
@@ -344,7 +344,8 @@ pio run -t upload
 [ASR] Request body len=200723 (psram), free heap=278692
 [ASR Result] 我感觉有点冷，你说说我应该怎么办？
 [LLM Response] ...
-[TTS] seg1 len=...
+[TTS] reply=... bytes -> N chunk(s) (max=180 bytes)
+[TTS] chunk0 ready in ... ms, pcm=... bytes
 [TTS] downloaded ... bytes in ... ms
 [TTS] played pcm=... bytes, maxWriteBlock=128 ms
 --- [Interaction End] ---
