@@ -1,7 +1,8 @@
 # esp32s3-voice-terminal
 
+[![Build](https://github.com/ahmedjan/esp32s3-voice-terminal/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ahmedjan/esp32s3-voice-terminal/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/ahmedjan/esp32s3-voice-terminal?label=release&color=blue)](https://github.com/ahmedjan/esp32s3-voice-terminal/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP32--S3-orange.svg)](platformio.ini)
 
 **ESP32-S3 智能语音对话终端** —— 基于 Freenove ESP32-S3-WROOM（N16R8）的"哈喽"唤醒 + 云端 AI 语音对话设备。说一声"哈喽"唤醒，再说一句话，设备自动收音、识别、交给大模型思考，再用喇叭把回答念出来，全程无需按键。
 
@@ -158,6 +159,7 @@ pio run -t upload
 ```
 <项目根目录>/
 ├── platformio.ini          # PlatformIO 工程配置（板型、框架、依赖库）
+├── .github/workflows/build.yml  # GitHub Actions：编译 + 合成单文件固件 + 上传产物
 ├── .gitignore              # Git 忽略规则（.pio / .vscode / src/config_local.h 等）
 ├── LICENSE                 # MIT 开源协议
 ├── include/                # 公共头文件目录（当前为空）
@@ -421,6 +423,23 @@ pio device list    # 查看串口设备
 > s.close()
 > "
 > ```
+
+### 预编译固件（GitHub Release）
+
+每次推送到 `main` 或推送 `v*` 标签，GitHub Actions（[build.yml](.github/workflows/build.yml)）都会按 `platformio.ini` 里的 `freenove_esp32_s3_wroom` 环境编译，并把 bootloader + 分区表 + boot_app0 + 固件用 `esptool merge_bin` 合成单文件镜像（8 MB Flash / qio / 80 MHz / app 偏移 `0x10000`），作为 Actions artifact 与 Release 附件提供。
+
+从 [最新 Release](https://github.com/ahmedjan/esp32s3-voice-terminal/releases/latest) 下载 `esp32s3-voice-terminal-full.bin` 后，一条命令烧到 `0x0`：
+
+```bash
+esptool.py --chip esp32s3 -p COM6 -b 921600 write_flash 0x0 esp32s3-voice-terminal-full.bin
+```
+
+**前置条件与限制（务必先看）：**
+
+- 硬件必须是 **ESP32-S3 + 8 MB Flash + 8 MB PSRAM**（Freenove ESP32-S3-WROOM N8R8，或同款带 8 MB PSRAM 的 N16R8 模组），外设接线需与「五、引脚连接」一致，否则会出现黑屏、无声、采不到音等问题。
+- 仓库里不含任何密钥，Release 镜像由 `src/config_example.h` 的占位配置编译而来：烧录后**能正常开机、点亮屏幕、进入"请说 哈喽 唤醒"待唤醒状态**，但 WiFi 与百度 / 阿里云接口都连不上，无法完成真实对话。
+- 想真正跑通对话：把 `src/config_example.h` 复制成 `src/config_local.h` 填好自己的密钥，再执行 `pio run -t upload` 本地编译烧录（密钥只留在本机，既不会进仓库，也不会进 CI 产物）。
+- Actions artifact 保留 90 天；需要长期可用的下载入口请用 Release 附件。
 
 ---
 

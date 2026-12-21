@@ -1,0 +1,75 @@
+name: Build Firmware
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: PlatformIO build (freenove_esp32_s3_wroom)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache PlatformIO packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: |
+            pio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: |
+          python -m pip install --upgrade pip
+          pip install platformio "esptool>=4.7,<5"
+
+      - name: Build firmware
+        run: pio run -e freenove_esp32_s3_wroom
+
+      - name: Merge flashable image
+        run: |
+          set -euo pipefail
+          BUILD=.pio/build/freenove_esp32_s3_wroom
+          BOOT_APP0=$(find "$HOME/.platformio/packages/framework-arduinoespressif32/tools/partitions" -name boot_app0.bin | head -n 1)
+          test -n "$BOOT_APP0"
+          mkdir -p dist
+          # 板级参数取自 platformio.ini / 板卡定义：8MB Flash、qio、80MHz、app 偏移 0x10000
+          python -m esptool --chip esp32s3 merge_bin \
+            -o dist/esp32s3-voice-terminal-full.bin \
+            --flash_mode qio --flash_freq 80m --flash_size 8MB \
+            0x0 "$BUILD/bootloader.bin" \
+            0x8000 "$BUILD/partitions.bin" \
+            0xe000 "$BOOT_APP0" \
+            0x10000 "$BUILD/firmware.bin"
+          sha256sum dist/esp32s3-voice-terminal-full.bin > dist/SHA256SUMS.txt
+          cat dist/SHA256SUMS.txt
+
+      - name: Show image size
+        run: ls -lh dist/
+
+      - name: Upload merged image
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32s3-voice-terminal-full
+          path: |
+            dist/esp32s3-voice-terminal-full.bin
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
